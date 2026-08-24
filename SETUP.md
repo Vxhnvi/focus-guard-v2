@@ -6,7 +6,27 @@ rather than three steps later.
 
 ---
 
-## Already running version 1.0? Read this instead
+## Load unpacked is a one-time thing
+
+Worth clearing up first, because it is the single most confusing part of running
+an unpacked extension.
+
+**You click Load unpacked once, ever.** The tile it creates stays in Chrome
+across restarts, reboots and updates. Changing the files does not require loading
+it again — Chrome is already pointed at the folder, it just needs telling to
+re-read it, which is the **Reload extension** button in Settings or the ↻ arrow on
+the tile.
+
+The one thing that *does* break it is moving or deleting the folder. Chrome does
+not copy an unpacked extension; it reads those files off the disk every time it
+starts. If the folder disappears, the tile shows "could not be loaded" and you
+have to load unpacked again from wherever the files ended up. That is why Step 0
+matters so much, and it is the reason to do it once, properly, in a folder you
+will never clean out.
+
+---
+
+## Already running an older version? Read this instead
 
 You do not need to redo the phone setup — your topic and all your settings are
 stored in Chrome, not in these files.
@@ -14,16 +34,17 @@ stored in Chrome, not in these files.
 1. Copy the new files over your existing `focus-guard` folder, replacing
    everything. Nothing in the folder holds your settings, so nothing is lost.
 2. Go to `chrome://extensions` and click the **reload** arrow on the Focus Guard
-   tile.
-3. This version asks for one new permission, **tabs**, which is what the
-   distraction feature uses to see which site is in your active tab. Chrome may
-   grey the extension out and ask you to confirm; click through to re-enable it.
-   If you would rather not grant it, open Settings and set the distraction mode
-   to **Ignore tabs completely** — nothing will ever query a tab, and the away
-   alarm and breaks work exactly as before.
+   tile. From this version on there is a **Reload extension** button in Settings,
+   so this is the last time you need the extensions page for it.
+3. If you are coming from 1.0, this asks for one new permission, **tabs**, which
+   is what the distraction feature uses to see which site is in your active tab.
+   Chrome may grey the extension out and ask you to confirm; click through to
+   re-enable it. If you would rather not grant it, open Settings and set the
+   distraction mode to **Ignore tabs completely** — nothing will ever query a
+   tab, and the away alarm and breaks work exactly as before.
 
-**Check:** the tile shows version 1.1.0 and no red **Errors** button. Then skip
-to Step 7 below for the new features.
+**Check:** the tile shows version 1.2.0 and no red **Errors** button. Then skip
+to Step 7 below for the newer features, and Step 10 for the update workflow.
 
 ---
 
@@ -252,6 +273,75 @@ Then tune, in this order:
 4. **Ignoring the alerts?** Set **Give up after** to zero. It will then ring
    every two minutes until you physically sit down. Effective, and slightly
    merciless.
+
+---
+
+## Step 10 — Changing it later, without the copying dance
+
+Once the folder is in its permanent home, you are done moving files around. From
+then on the loop is: edit the files in place, click **Reload extension** in
+Settings, done. No copying, no `chrome://extensions`.
+
+The folder is a git repository, which is what makes that safe. Every version is
+recorded, so a change that breaks something is one command away from being
+undone. Two things are already saved:
+
+```
+v1.1.0   the version you had running and confirmed working
+main     current, 1.2.0, adds the Reload button
+```
+
+**To reload after a change.** Open Settings and click **Reload extension**. The
+version number sits next to the button so you can confirm it actually took. If a
+study session is running it will warn you first and want a second click, because
+reloading restarts the timers — time already recorded is safe in your stats, but
+the running session is not.
+
+**To undo a change you have not committed:**
+
+```
+git restore .
+```
+
+That returns every file to the last saved version, including files that were
+deleted. Then hit **Reload extension**.
+
+**To go all the way back to the version you know worked:**
+
+```
+git checkout v1.1.0
+```
+
+Reload after that too. To come back to the latest, `git checkout main`.
+
+**To save a change you want to keep:**
+
+```
+git add -A
+git commit -m "what changed and why"
+```
+
+Worth doing before you start the next experiment rather than after, since it is
+the commit that gives you something to roll back to.
+
+**Before reloading, it is worth running the checks.** They need Node and take
+about a second:
+
+```
+node tools/verify.mjs
+node tests/test_detector.mjs
+node tests/test_state.mjs
+```
+
+The first one catches the mistakes Chrome will only complain about after loading:
+a syntax error, a renamed file still being imported, a button wired to an element
+id that no longer exists, a `chrome.*` call whose permission is missing. The
+other two exercise the presence detector and drive the real session logic through
+ninety scripted assertions. All three exit non-zero if something is wrong, and a
+green run means the folder is at least loadable.
+
+**Check:** run `git log --oneline` in the folder. You should see two entries, the
+newer one mentioning the Reload button.
 
 ---
 

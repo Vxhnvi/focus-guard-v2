@@ -62,12 +62,23 @@ Data is written as deltas against a watermark rather than as session totals, whi
 verify each step, including moving this folder somewhere permanent first. Follow
 that on a first install; the sections below are the reference version.
 
-1. Open `chrome://extensions` in Chrome.
-2. Turn on **Developer mode** with the toggle in the top right.
-3. Click **Load unpacked** and select the `focus-guard` folder.
-4. Pin the extension so the icon is visible, then click it.
+1. Put the folder somewhere permanent first. Chrome does not copy an unpacked extension, it reads these files off the disk on every start, so a temporary folder means a broken extension later.
+2. Open `chrome://extensions` in Chrome.
+3. Turn on **Developer mode** with the toggle in the top right.
+4. Click **Load unpacked** and select the `focus-guard` folder.
+5. Pin the extension so the icon is visible, then click it.
 
 Requires Chrome 116 or newer, because of the offscreen-document API used to reach the camera from the background.
+
+Step 4 happens once. The tile persists across Chrome restarts, and changing the files afterwards needs only a reload, not another load-unpacked.
+
+## Changing it later
+
+The folder is a git repository, and Settings has a **Reload extension** button. Together those make the edit loop: change the files in place, click Reload, done — no copying and no trip to `chrome://extensions`.
+
+The button calls `chrome.runtime.reload()`, which is precisely what the ↻ arrow on the tile does. It asks for a second click if a study session is running, because reloading tears down the service worker and `chrome.storage.session` goes with it; time already recorded is safe in the stats, the running session is not. It also stops the camera test first rather than leaving the device held open across a restart. The version number displayed beside it is there so a reload can be confirmed at a glance.
+
+Git is the safety net rather than the delivery mechanism. `git restore .` undoes uncommitted edits, including deleted files; `git checkout v1.1.0` goes back to the last version confirmed working on real hardware; `git add -A && git commit -m "..."` saves a change worth keeping. Run the three checks below before reloading and most breakage never reaches Chrome at all.
 
 ## Set up your phone (Android)
 
@@ -146,6 +157,7 @@ All three exit non-zero on failure.
 | File | Role |
 | --- | --- |
 | `SETUP.md` | First-time setup checklist, in order, with a check after each step |
+| `.gitignore` / `.gitattributes` | Keeps OS clutter out of the repo, and the icons treated as binary |
 | `manifest.json` | MV3 manifest, permissions, entry points |
 | `background.js` | Service worker: session state machine, breaks, distraction, ntfy delivery |
 | `offscreen.html` / `offscreen.js` | Hidden document that holds the webcam stream and reports presence |
