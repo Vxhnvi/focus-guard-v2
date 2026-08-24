@@ -1,0 +1,21 @@
+# Line endings. Without this, editing a file on Windows can rewrite every line
+# in it and turn a one-line change into a diff of the whole file, which makes
+# "what did I actually change" impossible to answer.
+#
+# text=auto stores LF in the repo and checks out whatever your machine uses, so
+# the history stays clean regardless of which editor touched a file. Chrome is
+# happy with either.
+* text=auto
+
+# Be explicit about the source files, so a stray editor setting can't opt out.
+*.js   text
+*.mjs  text
+*.json text
+*.html text
+*.css  text
+*.md   text
+*.py   text
+
+# Binary, so git never tries to normalise line endings inside them - that would
+# silently corrupt the icons.
+*.png binary

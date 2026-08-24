@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Focus Guard camera worker</title>
+  </head>
+  <body>
+    <!--
+      Invisible document whose only job is to hold a webcam stream. MV3 service
+      workers cannot call getUserMedia, so the camera lives here and reports
+      presence back over a long-lived port.
+    -->
+    <video id="cam" muted playsinline autoplay></video>
+    <script type="module" src="offscreen.js"></script>
+  </body>
+</html>

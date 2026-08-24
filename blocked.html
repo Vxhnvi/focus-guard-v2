@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Blocked while you study</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="blocked-page">
+    <div class="blocked-wrap">
+      <img src="icons/icon128.png" alt="" class="blocked-icon" />
+      <h1>Not now.</h1>
+      <p class="blocked-host" id="host">this site</p>
+      <p class="blocked-lede">
+        You are in a study session, and this is on your distraction list. Close
+        the tab and get back to what you sat down to do.
+      </p>
+
+      <div class="blocked-stats" id="stats" hidden>
+        <div>
+          <span class="k">Focused so far</span>
+          <b id="focused">--</b>
+        </div>
+        <div>
+          <span class="k">Blocked this session</span>
+          <b id="blocks">0</b>
+        </div>
+      </div>
+
+      <div class="blocked-actions">
+        <button class="primary" id="close">Close this tab</button>
+        <button id="allow">I need this for studying</button>
+      </div>
+      <p class="blocked-fine" id="fine">
+        The escape hatch unblocks it briefly, and it is counted. If you find
+        yourself using it every session, the honest fix is to take a proper
+        break instead.
+      </p>
+    </div>
+    <script type="module" src="blocked.js"></script>
+  </body>
+</html>

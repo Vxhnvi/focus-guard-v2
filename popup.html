@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="ui.css" />
+    <style>
+      body { width: 316px; }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" />
+      <h1>Focus Guard</h1>
+      <span class="tag" id="watching">idle</span>
+    </div>
+
+    <div class="stack">
+      <div class="note warn" id="setupNote" hidden>
+        No phone topic set yet, so alerts can only appear on this computer.
+        <a href="#" id="openOptions2">Set it up</a>.
+      </div>
+      <div class="note bad" id="errNote" hidden></div>
+      <div class="note warn" id="distractNote" hidden></div>
+
+      <div class="card">
+        <div class="status">
+          <span class="dot" id="dot"></span>
+          <div>
+            <div class="headline" id="headline">Not studying</div>
+            <div class="sub" id="sub">Press start when you sit down.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k">Session</div>
+          <div class="v" id="elapsed">--</div>
+        </div>
+        <div class="stat">
+          <div class="k">Focused</div>
+          <div class="v" id="focused">--</div>
+        </div>
+        <div class="stat">
+          <div class="k">Walked off</div>
+          <div class="v" id="awayCount">0</div>
+        </div>
+      </div>
+
+      <div class="card break-live" id="breakLive" hidden>
+        <div class="countdown" id="breakLeft">--</div>
+        <span class="hint" id="breakSub">Alerts are paused until the break ends.</span>
+        <div class="pills">
+          <button id="breakPlus">+5 min</button>
+          <button id="breakEnd">Back early</button>
+        </div>
+      </div>
+
+      <div class="card" id="breakCard" hidden>
+        <div class="breaklbl">
+          Take a break
+          <span class="hint">- alerts pause, then your phone rings</span>
+        </div>
+        <div class="pills" id="breakPills">
+          <button data-min="5">5m</button>
+          <button data-min="10">10m</button>
+          <button data-min="15">15m</button>
+          <button data-min="20">20m</button>
+        </div>
+      </div>
+
+      <button class="primary" id="toggle">Start study session</button>
+
+      <label class="check">
+        <input type="checkbox" id="useCamera" />
+        <span>
+          <span class="lbl">Watch with camera</span>
+          <span class="hint" id="camHint">Adds presence detection so reading doesn't count as away.</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="foot">
+      <a href="#" id="openStats">Stats</a>
+      <span class="spacer"></span>
+      <span id="alertInfo">Rings after 2m away</span>
+      <span class="spacer"></span>
+      <a href="#" id="openOptions">Settings</a>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

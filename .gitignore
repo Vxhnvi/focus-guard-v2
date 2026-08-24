@@ -1,0 +1,26 @@
+# Nothing in here is needed to load the extension. Chrome reads this folder
+# directly, so be careful adding to this list: anything ignored is still on
+# your disk and still loaded by Chrome, it just isn't tracked or restored by
+# a rollback. Never ignore a file the manifest references.
+
+# Windows and macOS file-manager droppings
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Packaged builds, and the signing key Chrome generates when you use "Pack
+# extension". The .pem is the private key for your extension's identity - it
+# must never be committed or shared.
+*.zip
+*.crx
+*.pem
+
+# Only here in case a dependency is ever added; the extension itself has none.
+node_modules/

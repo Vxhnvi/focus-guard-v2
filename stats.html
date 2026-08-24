@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Focus Guard stats</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="brand card" style="border-radius: 12px; margin-bottom: 18px">
+        <img src="icons/icon48.png" alt="" />
+        <h1>Focus Guard stats</h1>
+        <span class="tag"><a href="#" id="openOptions">Settings</a></span>
+      </div>
+
+      <div class="statgrid">
+        <div class="card bigstat">
+          <div class="k">Focused today</div>
+          <div class="v" id="todayFocus">--</div>
+          <div class="sub" id="todaySub">no sessions yet</div>
+        </div>
+        <div class="card bigstat">
+          <div class="k">Focused this week</div>
+          <div class="v" id="weekFocus">--</div>
+          <div class="sub" id="weekSub">last 7 days</div>
+        </div>
+        <div class="card bigstat">
+          <div class="k">Distracted today</div>
+          <div class="v warnv" id="todayDistract">--</div>
+          <div class="sub" id="distractSub">on listed sites</div>
+        </div>
+        <div class="card bigstat">
+          <div class="k">Walked off today</div>
+          <div class="v" id="todayAway">--</div>
+          <div class="sub" id="awaySub">times you left mid-session</div>
+        </div>
+      </div>
+
+      <h2>Last 14 days</h2>
+      <div class="card">
+        <div id="chart" class="chartwrap"></div>
+        <div class="legend">
+          <span><i class="sw focus"></i> focused</span>
+          <span><i class="sw distract"></i> distracted</span>
+          <span><i class="sw break"></i> on a break</span>
+        </div>
+      </div>
+
+      <h2>Where the time actually went</h2>
+      <div class="card">
+        <div id="sites"></div>
+      </div>
+
+      <h2>Day by day</h2>
+      <div class="card" style="padding: 0; overflow: hidden">
+        <table class="days" id="table"></table>
+      </div>
+
+      <h2>Data</h2>
+      <div class="card">
+        <p style="margin: 0 0 11px">
+          History lives on this computer only, in the extension's own storage,
+          and nothing is uploaded. Days older than 120 are dropped automatically.
+        </p>
+        <button id="reset">Delete all history</button>
+        <div class="note ok" id="resetOk" hidden>History cleared.</div>
+      </div>
+    </div>
+    <script type="module" src="stats.js"></script>
+  </body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Focus Guard settings</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="brand card" style="border-radius: 12px; margin-bottom: 18px">
+        <img src="icons/icon48.png" alt="" />
+        <h1>Focus Guard settings</h1>
+        <span class="tag"><a href="#" id="openStats">Stats</a></span>
+      </div>
+      <p class="lede">
+        Focus Guard watches whether you are actually at your desk during a study
+        session, and pushes an urgent notification to your phone when you are not.
+        Changes save as you make them.
+      </p>
+
+      <h2>Phone alerts</h2>
+      <div class="card">
+        <div class="field">
+          <label class="lbl" for="ntfyTopic">ntfy topic</label>
+          <div class="row">
+            <input type="text" id="ntfyTopic" placeholder="focusguard-xxxxxxxx" spellcheck="false" />
+            <button class="tiny" id="genTopic">Generate</button>
+            <button class="tiny" id="copyTopic">Copy</button>
+          </div>
+          <div class="hint">
+            Anyone who knows this word can send you notifications, so treat it like
+            a password and let the generator pick it.
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="ntfyServer">ntfy server</label>
+          <input type="text" id="ntfyServer" spellcheck="false" />
+          <div class="hint">Leave as <code>https://ntfy.sh</code> unless you self-host.</div>
+        </div>
+
+        <div class="note info">
+          <b>Set up your Android phone once:</b>
+          <ol class="steps">
+            <li>Install <b>ntfy</b> from the Play Store (or F-Droid).</li>
+            <li>Tap <b>+</b> and subscribe to exactly the topic name above.</li>
+            <li>Long-press the subscription &rarr; settings &rarr; pick a loud
+              <b>alert sound</b> and allow it to <b>override Do Not Disturb</b>.</li>
+            <li>Come back here and hit <b>Send test alert</b>.</li>
+          </ol>
+        </div>
+
+        <div class="field" style="margin-top: 13px">
+          <div class="row">
+            <button id="testAlert">Send test alert</button>
+            <a id="topicLink" href="#" target="_blank" rel="noreferrer">Open topic in browser</a>
+          </div>
+          <div class="note ok" id="testOk" hidden></div>
+          <div class="note bad" id="testBad" hidden></div>
+        </div>
+      </div>
+
+      <h2>When to ring</h2>
+      <div class="card">
+        <div class="field">
+          <label class="lbl" for="awaySeconds">
+            Ring after I'm away for <span class="slider-val" id="awayVal"></span>
+          </label>
+          <input type="range" id="awaySeconds" min="45" max="900" step="15" />
+          <div class="hint">
+            Short enough to sting, long enough to survive a bathroom break. 2 minutes is a good start.
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="repeatSeconds">
+            Ring again every <span class="slider-val" id="repeatVal"></span>
+          </label>
+          <input type="range" id="repeatSeconds" min="30" max="600" step="30" />
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="maxRepeats">
+            Give up after <span class="slider-val" id="repeatsVal"></span>
+          </label>
+          <input type="range" id="maxRepeats" min="0" max="10" step="1" />
+          <div class="hint">Slide to zero to keep ringing until you come back.</div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="graceSeconds">
+            Quiet grace period after pressing start <span class="slider-val" id="graceVal"></span>
+          </label>
+          <input type="range" id="graceSeconds" min="0" max="300" step="15" />
+          <div class="hint">Time to fetch coffee and settle in before the watching begins.</div>
+        </div>
+      </div>
+
+      <h2>Breaks</h2>
+      <div class="card">
+        <div class="field">
+          <label class="lbl" for="breakMinutes">
+            Default break length <span class="slider-val" id="breakVal"></span>
+          </label>
+          <input type="range" id="breakMinutes" min="5" max="60" step="5" />
+          <div class="hint">
+            The popup always offers 5, 10, 15 and 20 minutes as one-tap buttons.
+            This is the fallback length used when a break starts without a choice.
+          </div>
+        </div>
+        <div class="note info">
+          A break is a sanctioned absence: nothing nags you while it runs, and the
+          time is recorded separately from focus time. When it expires your phone
+          rings, and if you are still not back it keeps ringing on the normal
+          repeat interval until you sit down.
+        </div>
+      </div>
+
+      <h2>Distractions</h2>
+      <div class="card">
+        <div class="field">
+          <label class="lbl" for="distractMode">When a listed site is the tab I'm looking at</label>
+          <select id="distractMode">
+            <option value="notify">Ring my phone and show a desktop notification</option>
+            <option value="block">Block the site, and tell me both ways</option>
+            <option value="track">Say nothing, just record it in the stats</option>
+            <option value="off">Ignore tabs completely</option>
+          </select>
+          <div class="hint">
+            Blocking redirects the tab to a local page rather than killing it
+            silently, and that page has a short escape hatch for when you
+            genuinely do need the site.
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="distractGraceSeconds">
+            Allow a quick look for <span class="slider-val" id="distractGraceVal"></span>
+          </label>
+          <input type="range" id="distractGraceSeconds" min="0" max="120" step="5" />
+          <div class="hint">
+            Checking one thing shouldn't earn a phone alert. Does not apply to
+            blocking, where the site is either allowed or it isn't.
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="distractRepeatSeconds">
+            Then nag at most every <span class="slider-val" id="distractRepeatVal"></span>
+          </label>
+          <input type="range" id="distractRepeatSeconds" min="30" max="600" step="30" />
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="distractSites">Distracting sites</label>
+          <textarea id="distractSites" rows="9" spellcheck="false"></textarea>
+          <div class="hint">
+            One hostname per line. Subdomains are included automatically, so
+            <code>youtube.com</code> also covers <code>m.youtube.com</code>.
+          </div>
+          <div class="row" style="margin-top: 9px">
+            <button class="tiny" id="resetSites">Restore starter list</button>
+            <span class="hint" id="siteCount"></span>
+          </div>
+          <div class="note bad" id="siteBad" hidden></div>
+        </div>
+
+        <div class="note warn">
+          This is what the <b>tabs</b> permission is for: reading the address of
+          your active tab. It happens entirely on this computer, only while a
+          session is running, and only the hostname is ever recorded. Nothing
+          about your browsing is uploaded anywhere.
+        </div>
+      </div>
+
+      <h2>Camera check</h2>
+      <div class="card">
+        <label class="check" style="margin-bottom: 13px">
+          <input type="checkbox" id="useCamera" />
+          <span>
+            <span class="lbl">Use the camera to confirm I'm there</span>
+            <span class="hint">
+              Without this, reading a page on screen without touching the keyboard
+              counts as being away.
+            </span>
+          </span>
+        </label>
+
+        <div class="field">
+          <label class="lbl" for="cameraSensitivity">Sensitivity</label>
+          <select id="cameraSensitivity">
+            <option value="1">Strict - only clear movement counts as present</option>
+            <option value="2">Balanced - recommended</option>
+            <option value="3">Twitchy - the faintest movement counts</option>
+          </select>
+          <div class="hint">
+            Go stricter if it never nags you; go twitchier if it nags while you sit still.
+          </div>
+        </div>
+
+        <div class="note warn" id="permNote">
+          Chrome asks for camera permission only from a visible page, so grant it
+          here once. After that the background watcher can use it silently.
+        </div>
+
+        <div class="field" style="margin-top: 13px">
+          <div class="row">
+            <button id="grantCam">Grant camera access</button>
+            <button id="toggleTest">Start camera test</button>
+          </div>
+        </div>
+
+        <div class="preview" id="previewWrap" hidden>
+          <video id="preview" muted playsinline></video>
+          <div>
+            <div class="lbl" id="testVerdict">Waiting for frames...</div>
+            <div class="hint">Movement detected in frame</div>
+            <div class="meter"><i id="meterFill"></i></div>
+            <div class="kv" style="margin-top: 9px">
+              changed pixels <b id="kvFraction">0.00%</b><br />
+              trigger level <b id="kvThreshold">0.00%</b><br />
+              image noise <b id="kvNoise">-</b><br />
+              native face detection <b id="kvFace">unavailable</b>
+            </div>
+          </div>
+        </div>
+        <div class="note bad" id="camBad" hidden></div>
+      </div>
+
+      <h2>Extras</h2>
+      <div class="card">
+        <label class="check" style="margin-bottom: 12px">
+          <input type="checkbox" id="desktopNotify" />
+          <span>
+            <span class="lbl">Also show a desktop notification</span>
+            <span class="hint">Useful when you left the room but not the building.</span>
+          </span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="notifyOnReturn" />
+          <span>
+            <span class="lbl">Send a quiet "welcome back" when I return</span>
+            <span class="hint">Confirms the watcher noticed you sit down again.</span>
+          </span>
+        </label>
+      </div>
+
+      <h2>Privacy</h2>
+      <div class="card">
+        <p style="margin: 0 0 10px">
+          Camera frames are shrunk to 96&times;72 greyscale, compared against the
+          previous frame, and thrown away. No image is ever saved, encoded, or sent
+          anywhere.
+        </p>
+        <p style="margin: 0">
+          Tab addresses are checked against your list in memory, and only the
+          hostname of a listed site is written down, for the stats. Study history
+          stays in this extension's own local storage. The only outbound network
+          request Focus Guard makes is the notification text it posts to your ntfy
+          topic.
+        </p>
+      </div>
+    </div>
+
+    <div class="saved" id="savedToast">Saved</div>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
