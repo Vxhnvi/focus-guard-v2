@@ -260,6 +260,23 @@
           topic.
         </p>
       </div>
+
+      <h2>After an update</h2>
+      <div class="card">
+        <p style="margin: 0 0 10px">
+          Chrome reads Focus Guard straight from its folder on your disk, but it
+          keeps running the copy it loaded at startup. When the files change, it
+          has to be told to read them again. This button does that, so you don't
+          need to open <code>chrome://extensions</code> to find the reload arrow.
+        </p>
+        <div class="row">
+          <button id="reloadExt">Reload extension</button>
+          <span class="hint">
+            Running version <b id="verNum">-</b>
+          </span>
+        </div>
+        <div class="note warn" id="reloadWarn" hidden></div>
+      </div>
     </div>
 
     <div class="saved" id="savedToast">Saved</div>

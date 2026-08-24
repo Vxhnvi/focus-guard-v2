@@ -352,4 +352,42 @@ function stopTest() {
 el('toggleTest').addEventListener('click', () => (testStream ? stopTest() : startTest()));
 window.addEventListener('unload', stopTest);
 
+// ------------------------------------------------------------------- reloading
+
+/**
+ * chrome.runtime.reload() re-reads an unpacked extension from disk, which is
+ * exactly what the arrow on chrome://extensions does. Saves a trip there after
+ * editing the files.
+ *
+ * The catch is that it tears down the service worker, and chrome.storage.session
+ * goes with it - so a study session in progress would be silently lost. Ask
+ * first in that case rather than eating someone's afternoon.
+ */
+let reloadArmed = false;
+
+function sessionActive() {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage({ type: 'getState' }, (res) => {
+      void chrome.runtime.lastError; // worker asleep is not an error here
+      resolve(Boolean(res?.session?.active));
+    });
+  });
+}
+
+el('reloadExt').addEventListener('click', async () => {
+  if (!reloadArmed && (await sessionActive())) {
+    reloadArmed = true;
+    el('reloadWarn').hidden = false;
+    el('reloadWarn').textContent =
+      'A study session is running. Reloading ends it and resets the timers - ' +
+      'time already recorded is safe in your stats. Click again to reload anyway.';
+    el('reloadExt').textContent = 'Reload anyway';
+    return;
+  }
+  stopTest(); // don't leave the camera held open across the reload
+  chrome.runtime.reload();
+});
+
+el('verNum').textContent = chrome.runtime.getManifest().version;
+
 load();

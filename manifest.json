@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Focus Guard - Study Presence Alarm",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Rings your phone when you walk away mid-study, keeps your breaks honest, and calls you out on time-sink sites. Presence from keyboard/mouse idleness plus an optional local-only webcam check.",
   "minimum_chrome_version": "116",
   "permissions": [
