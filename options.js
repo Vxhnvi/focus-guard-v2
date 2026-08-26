@@ -218,16 +218,22 @@ el('copyTopic').addEventListener('click', async () => {
 /**
  * A custom ntfy server is not in host_permissions, so ask for it here where we
  * still have a user gesture to justify the prompt.
+ *
+ * https only. The topic name travels in the URL path and acts as a shared
+ * secret, so sending it over plain http would leak it to anything on the
+ * network - and it lets the extension declare a narrower optional permission.
  */
 async function ensureHostPermission(server) {
   try {
-    const origin = new URL(server).origin;
-    if (origin === 'https://ntfy.sh') return true;
-    const pattern = `${origin}/*`;
-    if (await chrome.permissions.contains({ origins: [pattern] })) return true;
-    return await chrome.permissions.request({ origins: [pattern] });
+    const url = new URL(server);
+    if (url.protocol !== 'https:') return { ok: false, reason: 'not-https' };
+    if (url.origin === 'https://ntfy.sh') return { ok: true };
+    const pattern = `${url.origin}/*`;
+    if (await chrome.permissions.contains({ origins: [pattern] })) return { ok: true };
+    const granted = await chrome.permissions.request({ origins: [pattern] });
+    return { ok: granted, reason: granted ? '' : 'denied' };
   } catch {
-    return false;
+    return { ok: false, reason: 'bad-url' };
   }
 }
 
@@ -245,9 +251,15 @@ el('testAlert').addEventListener('click', async () => {
   const server = el('ntfyServer').value.trim() || DEFAULTS.ntfyServer;
   await setConfig({ ntfyTopic: topic, ntfyServer: server });
 
-  if (!(await ensureHostPermission(server))) {
+  const perm = await ensureHostPermission(server);
+  if (!perm.ok) {
     el('testBad').hidden = false;
-    el('testBad').textContent = `Focus Guard needs permission to reach ${server}.`;
+    el('testBad').textContent =
+      perm.reason === 'not-https'
+        ? 'Use an https:// address. Your topic name travels in the URL and would be readable over plain http.'
+        : perm.reason === 'bad-url'
+          ? `"${server}" is not a valid server address.`
+          : `Focus Guard needs permission to reach ${server}.`;
     return;
   }
 
@@ -389,5 +401,18 @@ el('reloadExt').addEventListener('click', async () => {
 });
 
 el('verNum').textContent = chrome.runtime.getManifest().version;
+
+/**
+ * The Reload button only makes sense for an unpacked extension being edited on
+ * disk. A store-installed copy updates itself, and reloading it would just
+ * restart the worker for no reason - so hide the whole card there.
+ *
+ * update_url is injected into the manifest by the Web Store and is absent when
+ * loaded unpacked, which is the standard way to tell the two apart.
+ */
+if ('update_url' in chrome.runtime.getManifest()) {
+  el('devCard').hidden = true;
+  el('devHeading').hidden = true;
+}
 
 load();

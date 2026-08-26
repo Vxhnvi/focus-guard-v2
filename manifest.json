@@ -16,7 +16,6 @@
     "https://ntfy.sh/*"
   ],
   "optional_host_permissions": [
-    "http://*/*",
     "https://*/*"
   ],
   "background": {
