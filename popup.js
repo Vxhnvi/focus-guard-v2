@@ -156,10 +156,33 @@ el('breakPlus').addEventListener('click', () => act({ type: 'extendBreak', minut
 el('breakEnd').addEventListener('click', () => act({ type: 'endBreak' }));
 
 el('useCamera').addEventListener('change', async (e) => {
+  // The camera is off on a fresh install, so the first tick is usually also the
+  // first time permission is needed - and Chrome will only prompt for it from a
+  // page you can see, which a popup is not. Send them to Settings instead of
+  // silently leaving the signal stuck on "camera starting" forever.
+  if (e.target.checked && !(await cameraGranted())) {
+    e.target.checked = false;
+    el('errNote').hidden = false;
+    el('errNote').textContent =
+      'Chrome needs to ask for camera access on a full page. Opening Settings...';
+    setTimeout(() => chrome.runtime.openOptionsPage(), 900);
+    return;
+  }
   await setConfig({ useCamera: e.target.checked });
   await ask({ type: 'setCamera' });
   await refresh();
 });
+
+async function cameraGranted() {
+  try {
+    const status = await navigator.permissions.query({ name: 'camera' });
+    return status.state === 'granted';
+  } catch {
+    // Older Chrome without the camera permission descriptor: don't block, just
+    // let the normal path try and report failure the usual way.
+    return true;
+  }
+}
 
 for (const id of ['openOptions', 'openOptions2']) {
   el(id).addEventListener('click', (e) => {

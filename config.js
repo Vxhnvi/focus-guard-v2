@@ -42,7 +42,10 @@ export const DEFAULTS = {
   graceSeconds: 30,      // quiet window right after you press Start
 
   // --- detection ---
-  useCamera: true,
+  // Off on a fresh install. The camera is the strongest signal but it is also
+  // the most invasive thing this extension can ask for, so it stays untouched
+  // until someone deliberately turns it on.
+  useCamera: false,
   cameraSensitivity: 2,  // 1 = strict (less false "present"), 3 = twitchy
 
   // --- breaks ---
