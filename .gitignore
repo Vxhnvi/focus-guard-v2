@@ -24,3 +24,7 @@ desktop.ini
 
 # Only here in case a dependency is ever added; the extension itself has none.
 node_modules/
+
+# Left behind by the optional scan checker in tools/.
+__pycache__/
+*.pyc

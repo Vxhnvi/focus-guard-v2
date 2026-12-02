@@ -9,6 +9,7 @@ import {
   normaliseSite,
 } from './config.js';
 import { createPresenceDetector } from './detector.js';
+import { qrToSvg } from './qr.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -60,13 +61,78 @@ function paintLabels() {
 
 function paintTopicLink() {
   const topic = el('ntfyTopic').value.trim();
+  const server = el('ntfyServer').value.trim() || DEFAULTS.ntfyServer;
+  // One URL feeds both the link and the code beside it, so there is no way for
+  // the thing you can click and the thing you can scan to disagree.
+  const url = topic ? ntfyUrl(server, topic) : '';
   const link = el('topicLink');
-  if (topic) {
-    link.href = ntfyUrl(el('ntfyServer').value || DEFAULTS.ntfyServer, topic);
-    link.hidden = false;
-  } else {
-    link.hidden = true;
+  if (url) link.href = url;
+  link.hidden = !url;
+  paintQr(url);
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const QR_TARGET_PX = 164;
+// qr.js's own default, repeated here because the sizing maths below needs to
+// know it rather than guess.
+const QR_QUIET = 6;
+
+/**
+ * Draw the topic URL as a scannable QR code.
+ *
+ * Rendered at module size 1 and then scaled by whole pixels: a code displayed
+ * at a fractional module size gets rows one pixel wider than their neighbours,
+ * which is the sort of thing that scans on one phone and not another. Asking
+ * for a round 164px and rounding down keeps every module square and identical,
+ * at the cost of a few pixels of size.
+ *
+ * Built with createElementNS rather than an innerHTML string, so the only thing
+ * that ever reaches the DOM is a path of numbers.
+ */
+function paintQr(url) {
+  const box = el('qrBox');
+  const none = el('qrNone');
+  box.querySelector('svg')?.remove();
+
+  const fail = (msg) => {
+    none.textContent = msg;
+    none.hidden = false;
+  };
+
+  if (!url) return fail('No topic yet');
+
+  let art;
+  try {
+    art = qrToSvg(url, { moduleSize: 1, quiet: QR_QUIET });
+  } catch (err) {
+    // Only reachable by self-hosting at a very long address; a topic on its own
+    // cannot come close to overflowing the encoder.
+    console.warn('[FocusGuard] QR encode failed', err);
+    return fail('That server address is too long to fit in a code - subscribe by typing the topic instead.');
   }
+  none.hidden = true;
+
+  const modules = art.size + QR_QUIET * 2; // moduleSize 1, so this is also art.width
+  const scale = Math.max(2, Math.floor(QR_TARGET_PX / modules));
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', art.viewBox);
+  svg.setAttribute('width', String(modules * scale));
+  svg.setAttribute('height', String(modules * scale));
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `QR code linking to ${url}`);
+
+  const bg = document.createElementNS(SVG_NS, 'rect');
+  bg.setAttribute('width', String(modules));
+  bg.setAttribute('height', String(modules));
+  bg.setAttribute('fill', '#fff');
+  svg.append(bg);
+
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', art.path);
+  path.setAttribute('fill', '#000');
+  svg.append(path);
+
+  box.append(svg);
 }
 
 async function load() {
@@ -196,6 +262,20 @@ el('cameraSensitivity').addEventListener('change', async () => {
 });
 
 el('genTopic').addEventListener('click', async () => {
+  // A topic already exists on any normal install, so this button is for
+  // rotating one you think has leaked - and rotating it silently would leave
+  // the phone subscribed to the old topic, still looking perfectly healthy
+  // while receiving nothing. Make that consequence say itself out loud.
+  if (
+    el('ntfyTopic').value.trim() &&
+    !confirm(
+      'Replace your topic with a new random one?\n\n' +
+        'Your phone is subscribed to the current topic, so alerts will stop ' +
+        'reaching it until you subscribe to the new one.',
+    )
+  ) {
+    return;
+  }
   el('ntfyTopic').value = randomTopic();
   await save({ ntfyTopic: el('ntfyTopic').value });
   paintTopicLink();

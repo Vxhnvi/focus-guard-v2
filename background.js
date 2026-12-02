@@ -24,6 +24,7 @@ import {
   asciiHeader,
   hostOf,
   isDistracting,
+  randomTopic,
 } from './config.js';
 
 import { addToDay } from './history.js';
@@ -770,9 +771,27 @@ async function allowSite(host, minutes) {
 
 // ------------------------------------------------------------- entry points
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   // Materialise defaults so the options page shows real values on first run.
   const cfg = await chrome.storage.sync.get(DEFAULTS);
+
+  // Pick a topic on a fresh install, so the options page can show a working QR
+  // code straight away instead of an empty field the user has to understand
+  // before anything works at all.
+  //
+  // Both conditions matter. Only on 'install', never on 'update': regenerating
+  // the topic would leave the phone subscribed to the old one, so alerts would
+  // simply stop arriving with nothing on screen to explain why. And only when
+  // the field is empty, because storage.sync may already carry a topic from
+  // another computer.
+  //
+  // Sync is not guaranteed to have arrived by the time this runs, so a second
+  // computer can still generate its own topic before the first one's reaches
+  // it. That case is visible rather than silent - the topic and its QR are the
+  // first thing on the options page - and the hint beside the field says to
+  // paste in an existing topic if you have one.
+  if (reason === 'install' && !cfg.ntfyTopic) cfg.ntfyTopic = randomTopic();
+
   await chrome.storage.sync.set(cfg);
 });
 

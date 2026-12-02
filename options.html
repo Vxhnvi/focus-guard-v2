@@ -24,12 +24,13 @@
           <label class="lbl" for="ntfyTopic">ntfy topic</label>
           <div class="row">
             <input type="text" id="ntfyTopic" placeholder="focusguard-xxxxxxxx" spellcheck="false" />
-            <button class="tiny" id="genTopic">Generate</button>
+            <button class="tiny" id="genTopic">New topic</button>
             <button class="tiny" id="copyTopic">Copy</button>
           </div>
           <div class="hint">
-            Anyone who knows this word can send you notifications, so treat it like
-            a password and let the generator pick it.
+            Generated for you on install. Anyone who knows this word can send you
+            notifications, so treat it like a password. Already using Focus Guard
+            on another computer? Paste that topic in here so both use the same one.
           </div>
         </div>
 
@@ -39,15 +40,26 @@
           <div class="hint">Leave as <code>https://ntfy.sh</code> unless you self-host.</div>
         </div>
 
-        <div class="note info">
-          <b>Set up your Android phone once:</b>
-          <ol class="steps">
-            <li>Install <b>ntfy</b> from the Play Store (or F-Droid).</li>
-            <li>Tap <b>+</b> and subscribe to exactly the topic name above.</li>
-            <li>Long-press the subscription &rarr; settings &rarr; pick a loud
-              <b>alert sound</b> and allow it to <b>override Do Not Disturb</b>.</li>
-            <li>Come back here and hit <b>Send test alert</b>.</li>
-          </ol>
+        <div class="note info qr-setup">
+          <div>
+            <div class="qr-box" id="qrBox">
+              <div class="qr-none" id="qrNone" hidden>No topic yet</div>
+            </div>
+            <div class="qr-cap">Point your phone's camera here</div>
+          </div>
+          <div>
+            <b>Set up your Android phone once:</b>
+            <ol class="steps">
+              <li>Install <b>ntfy</b> from the Play Store (or F-Droid).</li>
+              <li>Scan the code on the left with your phone's camera and open the
+                link. Android offers to open it in <b>ntfy</b>; if it opens in a
+                browser instead, tap <b>Subscribe</b> there. No camera? Tap
+                <b>+</b> in ntfy and type the topic name by hand.</li>
+              <li>Long-press the subscription &rarr; settings &rarr; pick a loud
+                <b>alert sound</b> and allow it to <b>override Do Not Disturb</b>.</li>
+              <li>Come back here and hit <b>Send test alert</b>.</li>
+            </ol>
+          </div>
         </div>
 
         <div class="field" style="margin-top: 13px">
